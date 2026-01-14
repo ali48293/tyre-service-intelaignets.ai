@@ -53,7 +53,12 @@ This is the easiest way to run the application in an isolated environment.
     ```
     *Alternatively, run manually:*
     ```bash
-    docker run -d --network host --name damage-detection-container damage-detection
+    docker run -d \
+  -p 8080:5000 \
+  --add-host=host.docker.internal:host-gateway \
+  --env-file .env \
+  --name damage-detection-container \
+  damage-detection
     ```
 
 3.  **Access the API**:

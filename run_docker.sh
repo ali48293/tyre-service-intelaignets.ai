@@ -1,12 +1,9 @@
-#!/bin/bash
-# Run the docker container using host networking to allow access to local DB
-# and avoid port mapping issues.
+# Maps host port 8080 to container port 5000
+# Allows access to host machine
+
 docker run -d \
-  --network host \
+  -p 8080:5000 \
+  --add-host=host.docker.internal:host-gateway \
+  --env-file .env \
   --name damage-detection-container \
   damage-detection
-
-echo "Container started. Logs:"
-docker logs -f damage-detection-container
-
-
