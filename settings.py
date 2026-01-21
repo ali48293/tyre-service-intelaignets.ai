@@ -1,5 +1,6 @@
 from pydantic_settings import BaseSettings
-from pydantic import ConfigDict
+from pydantic import Field, ConfigDict
+from typing import Optional
 
 
 class Settings(BaseSettings):
@@ -8,20 +9,20 @@ class Settings(BaseSettings):
         extra="ignore", 
     )
 
-    AWS_ACCESS_KEY_ID: str
-    AWS_SECRET_ACCESS_KEY: str
-    AWS_BUCKET: str
-    AWS_REGION: str
-    AWS_ENDPOINT: str = "s3.amazonaws.com"
-    AWS_SECURE: bool = False
+    AWS_ACCESS_KEY_ID: str = Field('', env="AWS_ACCESS_KEY_ID")
+    AWS_SECRET_ACCESS_KEY: str = Field('', env="AWS_SECRET_ACCESS_KEY")
+    AWS_BUCKET: str = Field('', env="AWS_BUCKET")
+    AWS_REGION: str = Field('', env="AWS_REGION")
+    AWS_ENDPOINT: str = Field("s3.amazonaws.com", env="AWS_ENDPOINT")
+    AWS_SECURE: bool = Field(False, env="AWS_SECURE")
 
-    # Database Settings
-    POSTGRES_SERVER: str = "localhost"
-    POSTGRES_USER: str = "postgres"
-    POSTGRES_PASSWORD: str = "postgres"
-    POSTGRES_DB: str = "postgres"
-    POSTGRES_PORT: int = 5432
-    SQLALCHEMY_DATABASE_URI: str = ""
+    # Database Settings d
+    POSTGRES_SERVER: str = Field("localhost", env="POSTGRES_SERVER")
+    POSTGRES_USER: str = Field("postgres", env="POSTGRES_USER")
+    POSTGRES_PASSWORD: str = Field("postgres", env="POSTGRES_PASSWORD")
+    POSTGRES_DB: str = Field("postgres", env="POSTGRES_DB")
+    POSTGRES_PORT: int = Field(5432, env="POSTGRES_PORT")
+    SQLALCHEMY_DATABASE_URI: Optional[str] = Field('', env="SQLALCHEMY_DATABASE_URI")
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
