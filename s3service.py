@@ -28,12 +28,20 @@ class S3Service:
         boto3.setup_default_session(region_name=self.region)
 
         # Configure S3 client for AWS or Minio-compatible storage
-        self.s3_client = boto3.client(
-            's3',
-            aws_access_key_id=self.access_key,
-            aws_secret_access_key=self.secret_key,
-            region_name=self.region
-        )
+        if self.access_key and self.secret_key:
+            # Local development with access keys
+            self.s3_client = boto3.client(
+                's3',
+                aws_access_key_id=self.access_key,
+                aws_secret_access_key=self.secret_key,
+                region_name=self.region
+            )
+        else:
+            # Production (ECS/EC2) - use IAM role
+            self.s3_client = boto3.client(
+                's3',
+                region_name=self.region
+            )
 
     async def upload_file(self, fileobject, name):
         """

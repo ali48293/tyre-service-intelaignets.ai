@@ -43,7 +43,7 @@ This is the easiest way to run the application in an isolated environment.
 
 1.  **Build the Image**:
     ```bash
-    docker build -t damage-detection .
+    docker build -t tyre_detection_optimized .
     ```
 
 2.  **Run the Container**:
@@ -51,18 +51,20 @@ This is the easiest way to run the application in an isolated environment.
     ```bash
     bash run_docker.sh
     ```
-    *Alternatively, run manually:*
+    *Alternatively, run manually (matching the script):*
     ```bash
     docker run -d \
-    -p 8080:5000 \
-    --add-host=host.docker.internal:host-gateway \
-    --env-file .env \
-    --name damage-detection-container \
-    damage-detection
+      --name tyre_detection_optimized \
+      -p 5000:5000 \
+      --add-host=host.docker.internal:host-gateway \
+      -e POSTGRES_SERVER=host.docker.internal \
+      --env-file .env \
+      tyre_detection_optimized
     ```
 
 3.  **Access the API**:
     Open [http://localhost:5000/docs](http://localhost:5000/docs) to see the interactive API documentation.
+    You can also verify the service is running by checking [http://localhost:5000/health](http://localhost:5000/health).
 
 ### Option 2: Using uv (Fast Python Manager)
 If you prefer running locally with `uv`:
@@ -73,14 +75,18 @@ If you prefer running locally with `uv`:
     ```
 
 2.  **Sync Dependencies**:
-    The project uses `pyproject.toml` (or `requriment.txt`).
+    Since `uv.lock` is present, use `uv sync` to install dependencies from `pyproject.toml` and `uv.lock` into a virtual environment.
+    ```bash
+    uv sync
+    ```
+    *Alternatively, if you want to install from `requriment.txt`:*
     ```bash
     uv pip install -r requriment.txt
     ```
 
 3.  **Run the Application**:
     ```bash
-    python main.py
+    uv run main.py
     ```
     The server will start on `http://0.0.0.0:5000`.
 

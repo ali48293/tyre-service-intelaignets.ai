@@ -2,8 +2,9 @@
 # Allows access to host machine
 
 docker run -d \
-  -p 8080:5000 \
+  --name tyre_detection_optimized \
+  -p 5000:5000 \
   --add-host=host.docker.internal:host-gateway \
+  -e POSTGRES_SERVER=host.docker.internal \
   --env-file .env \
-  --name damage-detection-container \
-  damage-detection
+  tyre_detection_optimized

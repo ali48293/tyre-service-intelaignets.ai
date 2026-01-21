@@ -1,23 +1,17 @@
 # Use an official Python runtime as a parent image
 FROM python:3.10-slim
 
-# Install system dependencies required for OpenCV
-RUN apt-get update && apt-get install -y \
-    libgl1 \
-    libglib2.0-0 \
-    && rm -rf /var/lib/apt/lists/*
-
 # Set the working directory in the container
 WORKDIR /app
 
 # Copy the requirements file into the container at /app
 COPY requriment.txt .
 
-# Remove cuda suffix to allow installing standard PyPI versions
-RUN sed -i 's/[+]cu126//g' requriment.txt
+# Install CPU-only PyTorch and torchvision first to take advantage of caching and reduce size
+# specific index-url is crucial for CPU-only versions, extra-index-url allows fetching other deps like typing-extensions from pypi
+RUN pip install --no-cache-dir torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu --extra-index-url https://pypi.org/simple
 
-# Install any needed packages specified in requriment.txt
-# Using --no-cache-dir to keep the image size down
+# Install other packages specified in requriment.txt
 RUN pip install --no-cache-dir -r requriment.txt
 
 # Copy the current directory contents into the container at /app
