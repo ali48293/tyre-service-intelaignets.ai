@@ -1,0 +1,39 @@
+syntax = "proto3";
+
+package tyre;
+
+
+service TyreDamageService {
+  rpc DetectDamage (DetectDamageRequest) returns (DetectDamageResponse);
+  rpc GetStatus (StatusRequest) returns (StatusResponse);
+}
+
+/* -------- Detect Damage -------- */
+
+message DetectDamageRequest {
+  oneof input {
+    bytes image_bytes = 1;
+    string image_url = 2;
+  }
+}
+
+message DetectDamageResponse {
+    string band = 1;
+    float depth = 2;
+    string action = 3;
+    string process_id = 4;
+}
+
+/* -------- Status -------- */
+
+message StatusRequest {
+  string process_id = 1;
+}
+
+message StatusResponse {
+  string process_id = 1;
+  string start_time = 2;
+  string end_time = 3;
+  string input_image_url = 4;
+  string output_json_url = 5;
+}

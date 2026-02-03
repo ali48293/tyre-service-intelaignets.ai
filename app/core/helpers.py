@@ -1,19 +1,17 @@
 import cv2
 import torch
 import numpy as np
-import os
+
 import warnings
 warnings.filterwarnings("ignore")
-
 
 # Load MiDaS model (choose 'MiDaS_small' for faster but less accurate)
 def load_midas_model(model_type="DPT_Large"):
     midas = torch.hub.load("intel-isl/MiDaS", model_type)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    # device = "cpu"
     midas.to(device)
     midas.eval()
-    
+
     midas_transforms = torch.hub.load("intel-isl/MiDaS", "transforms")
     if model_type in ["DPT_Large", "DPT_Hybrid"]:
         transform = midas_transforms.dpt_transform
@@ -48,40 +46,38 @@ def segment_grooves(gray_img, threshold=100):
 def calculate_tread_depth(depth_map, groove_mask):
     # Tread areas (non-groove)
     tread_mask = cv2.bitwise_not(groove_mask)
-    
+
     # Average depth in groove and tread regions
     groove_depths = depth_map[groove_mask > 0]
     tread_depths = depth_map[tread_mask > 0]
-    
+
     if len(groove_depths) == 0 or len(tread_depths) == 0:
         return 0.0  # No detection
-    
+
     avg_groove_depth = np.mean(groove_depths)
     avg_tread_depth = np.mean(tread_depths)
-    
+
     # Relative depth difference (higher values indicate deeper grooves)
     relative_depth = abs(avg_groove_depth - avg_tread_depth)
     return relative_depth
 
-
 def calculate_tread_depth(depth_map, groove_mask):
     tread_mask = cv2.bitwise_not(groove_mask)
-    
+
     groove_depths = depth_map[groove_mask > 0]
     tread_depths = depth_map[tread_mask > 0]
-    
+
     if len(groove_depths) < 100 or len(tread_depths) < 100:
         return None
-    
+
     # Higher percentile = closer (tread tops), lower = deeper (grooves)
     # MiDaS usually has higher values = closer
     tread_top = np.percentile(tread_depths, 90)   # robust to outliers
     groove_bottom = np.percentile(groove_depths, 10)
-    
+
     pixel_depth = tread_top - groove_bottom
     return pixel_depth
 
-# New: Estimate pixels per mm (auto + fallback)
 def estimate_pixels_per_mm(img_width_pixels, assumed_groove_spacing_mm=10.0):
     # Option 1: Very simple fallback using image width as proxy
     # Typical passenger car tire tread width ~180-220 mm → use ~80% as tread area
@@ -91,7 +87,6 @@ def estimate_pixels_per_mm(img_width_pixels, assumed_groove_spacing_mm=10.0):
     # Better if you can measure: replace above with your manual value
     # Example: if you measure 250 pixels for a 25mm feature → return 250 / 25
 
-# New: Tire condition categories
 def get_tire_condition(depth_mm):
     if depth_mm is None:
         return "Unknown (detection failed)"

@@ -6,7 +6,7 @@ from environs import Env
 from fastapi.exceptions import HTTPException
 from botocore.exceptions import ClientError
 
-from settings import settings
+from app.core.settings import settings
 
 AWS_ACCESS_KEY_ID = settings.AWS_ACCESS_KEY_ID
 AWS_SECRET_ACCESS_KEY = settings.AWS_SECRET_ACCESS_KEY
@@ -62,7 +62,7 @@ class S3Service:
             )
             return True
         except Exception as err:
-            raise HTTPException(status_code=400, detail=str(err))   
+            raise HTTPException(status_code=400, detail=str(err))
 
     async def list_files(self, user_prefix: str):
         """
@@ -80,10 +80,10 @@ class S3Service:
                 Bucket=self.bucket,
                 Prefix=user_prefix
             )
-            
+
             files = []
             if 'Contents' in response:
-                files = [obj['Key'].split("/")[1] for obj in response['Contents']]            
+                files = [obj['Key'].split("/")[1] for obj in response['Contents']]
             return files
         except Exception as err:
             raise HTTPException(status_code=400, detail=str(err))
@@ -134,7 +134,7 @@ class S3Service:
                     status_code=400,
                     detail="Bucket not found or permissions issue",
                 )
-            
+
             # Delete object
             self.s3_client.delete_object(Bucket=self.bucket, Key=name)
             return True
@@ -155,12 +155,12 @@ class S3Service:
                     return True
                 except ClientError:
                     return False
-            
+
             # Create folder by creating an empty object with folder marker
             object_name = f"{name}/.info"
             if path != "":
                 object_name = f"{path}/{object_name}"
-            
+
             # Create empty object in bucket to simulate folder
             self.s3_client.put_object(
                 Bucket=self.bucket,
@@ -172,5 +172,5 @@ class S3Service:
             print(err)
             raise HTTPException(status_code=400, detail=str(err))
 
-    
+
 s3_client = S3Service()

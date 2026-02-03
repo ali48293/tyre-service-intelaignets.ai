@@ -1,12 +1,13 @@
 from pydantic_settings import BaseSettings
 from pydantic import Field, ConfigDict
 from typing import Optional
+from urllib.parse import quote_plus
 
 
 class Settings(BaseSettings):
     model_config = ConfigDict(
         env_file=".env",
-        extra="ignore", 
+        extra="ignore",
     )
 
     AWS_ACCESS_KEY_ID: str = Field('', env="AWS_ACCESS_KEY_ID")
@@ -26,11 +27,15 @@ class Settings(BaseSettings):
 
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
+
+        # URL-encode password automatically
+        encoded_password = quote_plus(self.POSTGRES_PASSWORD)
+
+        # Build SQLAlchemy URI if not provided
         if not self.SQLALCHEMY_DATABASE_URI:
             self.SQLALCHEMY_DATABASE_URI = (
-                f"postgresql+asyncpg://{self.POSTGRES_USER}:{self.POSTGRES_PASSWORD}"
+                f"postgresql+asyncpg://{self.POSTGRES_USER}:{encoded_password}"
                 f"@{self.POSTGRES_SERVER}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
             )
-
 
 settings = Settings()

@@ -1,0 +1,37 @@
+# ---------- Base image ----------
+FROM python:3.10-slim AS runtime
+
+# ---------- Environment ----------
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+# ---------- System deps (minimal) ----------
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libglib2.0-0 \
+    libsm6 \
+    libxrender1 \
+    libxext6 \
+    && rm -rf /var/lib/apt/lists/*
+
+# ---------- Workdir ----------
+WORKDIR /app
+
+# ---------- Install Python deps ----------
+COPY requirements.txt .
+RUN pip install --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
+
+# ---------- Copy app ----------
+COPY app ./app
+
+# ---------- Expose REST port ----------
+EXPOSE 8000
+
+# ---------- Run FastAPI ----------
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+
+# ---------- Build & Run ----------
+# sudo docker build -f Dockerfile.rest -t tyre-rest .
+# sudo docker run -d -p 8000:8000 --name tyre-rest tyre-rest

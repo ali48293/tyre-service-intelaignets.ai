@@ -1,0 +1,92 @@
+import grpc
+import tempfile
+import os
+
+from app.transport.grpc.generated import (
+    tyre_damage_pb2,
+    tyre_damage_pb2_grpc
+)
+
+from app.core.tyre_service import (
+    detect_damage as detect_damage_service,
+    get_task_status
+)
+
+class TyreDamageGrpcHandler(
+    tyre_damage_pb2_grpc.TyreDamageServiceServicer
+):
+    """
+    gRPC → Domain (tyre_service)
+    """
+
+    async def DetectDamage(self, request, context):
+        file = None
+        image_url = request.image_url or None
+        tmp_path = None
+
+        if request.image_bytes:
+            tmp = tempfile.NamedTemporaryFile(delete=False, suffix=".jpg")
+            tmp.write(request.image_bytes)
+            tmp.close()
+            tmp_path = tmp.name
+
+            class GrpcUploadFile:
+                def __init__(self, path):
+                    self.filename = "grpc_image.jpg"
+                    self.content_type = "image/jpeg"
+                    self._path = path
+
+                async def read(self):
+                    with open(self._path, "rb") as f:
+                        return f.read()
+
+
+            file = GrpcUploadFile(tmp_path)
+
+        if not file and not image_url:
+            context.abort(
+                grpc.StatusCode.INVALID_ARGUMENT,
+                "Either image_bytes or image_url must be provided"
+            )
+
+        try:
+            result = await detect_damage_service(
+                file=file,
+                image_url=image_url
+            )
+
+            print("Result:", result)
+
+            return tyre_damage_pb2.DetectDamageResponse(
+                band=result["Band"],
+                depth=float(result["Depth"]),
+                action=result["Action"],
+                process_id=result["process_id"]
+            )
+
+        except Exception as e:
+            context.abort(
+                grpc.StatusCode.INTERNAL,
+                f"DetectDamage failed: {e}"
+            )
+
+        finally:
+            if tmp_path and os.path.exists(tmp_path):
+                os.unlink(tmp_path)
+
+    async def GetStatus(self, request, context):
+        task = await get_task_status(request.process_id)
+
+        if not task:
+            context.abort(
+                grpc.StatusCode.NOT_FOUND,
+                "Process ID not found"
+            )
+
+        return tyre_damage_pb2.StatusResponse(
+            process_id=task["process_id"],
+            start_time=str(task["start_time"]),
+            end_time=str(task["end_time"]) if task["end_time"] else "",
+            input_image_url=task["input_image_url"] or "",
+            output_json_url=task["output_json_url"] or "",
+        )

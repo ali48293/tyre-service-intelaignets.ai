@@ -1,0 +1,30 @@
+# ---------------- Core Backend ----------------
+fastapi
+uvicorn[standard]
+python-dotenv==1.2.1
+python-multipart
+environs
+httpx==0.28.1
+numpy
+
+# ---------------- Database ----------------
+SQLAlchemy==2.0.45
+asyncpg
+pydantic-settings
+
+# ---------------- AWS ----------------
+boto3==1.42.19
+
+# ---------------- ML / Vision ----------------
+torch==2.1.0+cpu
+torchvision==0.16.0+cpu
+timm
+
+opencv-python-headless==4.12.0.88
+
+# ---------------- gRPC ----------------
+grpcio
+grpcio-tools
+
+# ---------------- PyTorch CPU Wheels ----------------
+--extra-index-url https://download.pytorch.org/whl/cpu
