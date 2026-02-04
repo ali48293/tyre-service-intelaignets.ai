@@ -1,13 +1,33 @@
-# ---------- Base image ----------
-FROM python:3.10-slim AS runtime
+# ---------- Builder ----------
+FROM python:3.10-slim AS builder
 
-# ---------- Environment ----------
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1
+    UV_SYSTEM_PYTHON=1
 
-# ---------- System deps (minimal) ----------
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    git \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir uv
+
+COPY requirements.txt .
+
+# create venv (seed pip) + install deps
+RUN uv venv /opt/venv --seed && \
+    /opt/venv/bin/python -m pip install --no-cache-dir -r requirements.txt
+
+# ---------- Runtime ----------
+FROM python:3.10-slim AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH="/opt/venv/bin:$PATH"
+
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libglib2.0-0 \
     libsm6 \
@@ -15,23 +35,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libxext6 \
     && rm -rf /var/lib/apt/lists/*
 
-# ---------- Workdir ----------
 WORKDIR /app
 
-# ---------- Install Python deps ----------
-COPY requirements.txt .
-RUN pip install --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt
-
-# ---------- Copy app ----------
+COPY --from=builder /opt/venv /opt/venv
 COPY app ./app
+COPY .env .env
 
-# ---------- Expose REST port ----------
 EXPOSE 8000
 
-# ---------- Run FastAPI ----------
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
-
-# ---------- Build & Run ----------
-# sudo docker build -f Dockerfile.rest -t tyre-rest .
-# sudo docker run -d -p 8000:8000 --name tyre-rest tyre-rest
+CMD ["/opt/venv/bin/uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

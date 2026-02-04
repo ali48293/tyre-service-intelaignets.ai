@@ -13,7 +13,6 @@ AWS_SECRET_ACCESS_KEY = settings.AWS_SECRET_ACCESS_KEY
 AWS_Region = settings.AWS_REGION
 S3_Bucket = settings.AWS_BUCKET
 
-
 class S3Service:
     """
     S3 Service to get and upload files using boto3

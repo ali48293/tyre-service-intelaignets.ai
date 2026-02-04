@@ -1,13 +1,33 @@
-# ---------- Base image ----------
-FROM python:3.10-slim AS runtime
+# ---------- Builder ----------
+FROM python:3.10-slim AS builder
 
-# ---------- Environment ----------
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1 \
-    PIP_DISABLE_PIP_VERSION_CHECK=1
+    UV_SYSTEM_PYTHON=1
 
-# ---------- System deps ----------
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    git \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir uv
+
+COPY requirements.txt .
+
+# create venv (seed pip) + install deps
+RUN uv venv /opt/venv --seed && \
+    /opt/venv/bin/python -m pip install --no-cache-dir -r requirements.txt
+
+# ---------- Runtime ----------
+FROM python:3.10-slim AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH="/opt/venv/bin:$PATH"
+
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libglib2.0-0 \
     libsm6 \
@@ -15,23 +35,15 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libxext6 \
     && rm -rf /var/lib/apt/lists/*
 
-# ---------- Workdir ----------
 WORKDIR /app
 
-# ---------- Install deps ----------
-COPY requirements.txt .
-RUN pip install --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt
-
-# ---------- Copy app ----------
+COPY --from=builder /opt/venv /opt/venv
 COPY app ./app
-
-# ---------- Expose gRPC port ----------
+COPY .env .env
 EXPOSE 50051
 
-# ---------- Run gRPC server ----------
-CMD ["python", "-m", "app.grpc_server"]
+CMD ["/opt/venv/bin/python", "-m", "app.grpc_server"]
 
-# ---------- Build & Run ----------
-# docker build -f Dockerfile.grpc -t tyre-grpc .
-# docker run -d -p 50051:50051 --name tyre-grpc tyre-grpc
+
+# sudo docker build -f Dockerfile.grpc -t tyre-grpc .
+# sudo docker run -p 50051:50051 --name tyre-grpc-server tyre-grpc
