@@ -16,15 +16,18 @@ pydantic-settings
 boto3==1.42.19
 
 # ---------------- ML / Vision ----------------
-torch==2.1.0+cpu
-torchvision==0.16.0+cpu
+torch==2.2.2+cpu
+torchvision==0.17.2+cpu
 timm
 opencv-python-headless==4.8.1.78
+
+# ---------------- PyTorch CPU Wheels ----------------
+--extra-index-url https://download.pytorch.org/whl/cpu
+
 
 # ---------------- gRPC ----------------
 grpcio
 grpcio-tools
 grpcio-health-checking
+grpcio-reflection
 
-# ---------------- PyTorch CPU Wheels ----------------
---extra-index-url https://download.pytorch.org/whl/cpu

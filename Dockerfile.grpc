@@ -39,11 +39,10 @@ WORKDIR /app
 
 COPY --from=builder /opt/venv /opt/venv
 COPY app ./app
-COPY .env .env
+
 EXPOSE 50051
 
 CMD ["/opt/venv/bin/python", "-m", "app.grpc_server"]
 
-
 # sudo docker build -f Dockerfile.grpc -t tyre-grpc .
-# sudo docker run -p 50051:50051 --name tyre-grpc-server tyre-grpc
+# sudo docker run -p 50051:50051 --env-file .env --name tyre-grpc-server tyre-grpc

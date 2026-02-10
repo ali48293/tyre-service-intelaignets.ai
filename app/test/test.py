@@ -39,8 +39,7 @@ def main():
 
     # Build request
     request = tyre_damage_pb2.DetectDamageRequest(
-        image_bytes=image_bytes,
-        image_url=""
+        image_bytes=image_bytes
     )
 
     # Call RPC

@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x11tyre_damage.proto\x12\x04tyre\"=\n\x13\x44\x65tectDamageRequest\x12\x13\n\x0bimage_bytes\x18\x01 \x01(\x0c\x12\x11\n\timage_url\x18\x02 \x01(\t\"W\n\x14\x44\x65tectDamageResponse\x12\x0c\n\x04\x62\x61nd\x18\x01 \x01(\t\x12\r\n\x05\x64\x65pth\x18\x02 \x01(\x02\x12\x0e\n\x06\x61\x63tion\x18\x03 \x01(\t\x12\x12\n\nprocess_id\x18\x04 \x01(\t\"#\n\rStatusRequest\x12\x12\n\nprocess_id\x18\x01 \x01(\t\"|\n\x0eStatusResponse\x12\x12\n\nprocess_id\x18\x01 \x01(\t\x12\x12\n\nstart_time\x18\x02 \x01(\t\x12\x10\n\x08\x65nd_time\x18\x03 \x01(\t\x12\x17\n\x0finput_image_url\x18\x04 \x01(\t\x12\x17\n\x0foutput_json_url\x18\x05 \x01(\t2\x92\x01\n\x11TyreDamageService\x12\x45\n\x0c\x44\x65tectDamage\x12\x19.tyre.DetectDamageRequest\x1a\x1a.tyre.DetectDamageResponse\x12\x36\n\tGetStatus\x12\x13.tyre.StatusRequest\x1a\x14.tyre.StatusResponseb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x11tyre_damage.proto\x12\x04tyre\"J\n\x13\x44\x65tectDamageRequest\x12\x15\n\x0bimage_bytes\x18\x01 \x01(\x0cH\x00\x12\x13\n\timage_url\x18\x02 \x01(\tH\x00\x42\x07\n\x05input\"W\n\x14\x44\x65tectDamageResponse\x12\x0c\n\x04\x62\x61nd\x18\x01 \x01(\t\x12\r\n\x05\x64\x65pth\x18\x02 \x01(\x02\x12\x0e\n\x06\x61\x63tion\x18\x03 \x01(\t\x12\x12\n\nprocess_id\x18\x04 \x01(\t\"#\n\rStatusRequest\x12\x12\n\nprocess_id\x18\x01 \x01(\t\"|\n\x0eStatusResponse\x12\x12\n\nprocess_id\x18\x01 \x01(\t\x12\x12\n\nstart_time\x18\x02 \x01(\t\x12\x10\n\x08\x65nd_time\x18\x03 \x01(\t\x12\x17\n\x0finput_image_url\x18\x04 \x01(\t\x12\x17\n\x0foutput_json_url\x18\x05 \x01(\t2\x92\x01\n\x11TyreDamageService\x12\x45\n\x0c\x44\x65tectDamage\x12\x19.tyre.DetectDamageRequest\x1a\x1a.tyre.DetectDamageResponse\x12\x36\n\tGetStatus\x12\x13.tyre.StatusRequest\x1a\x14.tyre.StatusResponseb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -32,13 +32,13 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'tyre_damage_pb2', _globals)
 if not _descriptor._USE_C_DESCRIPTORS:
   DESCRIPTOR._loaded_options = None
   _globals['_DETECTDAMAGEREQUEST']._serialized_start=27
-  _globals['_DETECTDAMAGEREQUEST']._serialized_end=88
-  _globals['_DETECTDAMAGERESPONSE']._serialized_start=90
-  _globals['_DETECTDAMAGERESPONSE']._serialized_end=177
-  _globals['_STATUSREQUEST']._serialized_start=179
-  _globals['_STATUSREQUEST']._serialized_end=214
-  _globals['_STATUSRESPONSE']._serialized_start=216
-  _globals['_STATUSRESPONSE']._serialized_end=340
-  _globals['_TYREDAMAGESERVICE']._serialized_start=343
-  _globals['_TYREDAMAGESERVICE']._serialized_end=489
+  _globals['_DETECTDAMAGEREQUEST']._serialized_end=101
+  _globals['_DETECTDAMAGERESPONSE']._serialized_start=103
+  _globals['_DETECTDAMAGERESPONSE']._serialized_end=190
+  _globals['_STATUSREQUEST']._serialized_start=192
+  _globals['_STATUSREQUEST']._serialized_end=227
+  _globals['_STATUSRESPONSE']._serialized_start=229
+  _globals['_STATUSRESPONSE']._serialized_end=353
+  _globals['_TYREDAMAGESERVICE']._serialized_start=356
+  _globals['_TYREDAMAGESERVICE']._serialized_end=502
 # @@protoc_insertion_point(module_scope)
