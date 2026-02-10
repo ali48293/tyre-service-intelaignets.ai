@@ -53,10 +53,12 @@ def main():
 
     # Print response
     print("\n--- Response ---")
-    print(f"Band       : {response.band}")
-    print(f"Depth      : {response.depth}")
-    print(f"Action     : {response.action}")
-    print(f"Process ID : {response.process_id}")
+    print(f"Process ID       : {response.process_id}")
+    print(f"Start Time       : {response.start_time}")
+    print(f"End Time         : {response.end_time}")
+    print(f"Input Image URL  : {response.input_image_url}")
+    print(f"Output JSON URL  : {response.output_json_url}")
+
 
 if __name__ == "__main__":
     main()

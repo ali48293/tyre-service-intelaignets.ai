@@ -44,5 +44,5 @@ EXPOSE 50051
 
 CMD ["/opt/venv/bin/python", "-m", "app.grpc_server"]
 
-# sudo docker build -f Dockerfile.grpc -t tyre-grpc .
+# sudo docker build -f Dockerfile -t tyre-grpc .
 # sudo docker run -p 50051:50051 --env-file .env --name tyre-grpc-server tyre-grpc

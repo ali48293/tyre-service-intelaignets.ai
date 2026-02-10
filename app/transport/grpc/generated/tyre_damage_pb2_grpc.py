@@ -3,7 +3,7 @@
 import grpc
 import warnings
 
-from  app.transport.grpc.generated import tyre_damage_pb2 as tyre__damage__pb2
+from app.transport.grpc.generated import tyre_damage_pb2 as tyre__damage__pb2
 
 GRPC_GENERATED_VERSION = '1.78.0'
 GRPC_VERSION = grpc.__version__

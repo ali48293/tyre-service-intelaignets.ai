@@ -18,10 +18,11 @@ message DetectDamageRequest {
 }
 
 message DetectDamageResponse {
-    string band = 1;
-    float depth = 2;
-    string action = 3;
-    string process_id = 4;
+  string process_id = 1;
+  string start_time = 2;
+  string end_time = 3;
+  string input_image_url = 4;
+  string output_json_url = 5;
 }
 
 /* -------- Status -------- */

@@ -50,19 +50,29 @@ class TyreDamageGrpcHandler(
             )
 
         try:
-            result = await detect_damage_service(
+            saved_task = await detect_damage_service(
                 file=file,
                 image_url=image_url
             )
 
-            print("Result:", result)
+            result_dict = {
+                "process_id": saved_task.process_id,
+                "start_time": saved_task.start_time,
+                "end_time": saved_task.end_time,
+                "input_image_url": saved_task.input_image_url,
+                "output_json_url": saved_task.output_json_url,
+            }
 
-            return tyre_damage_pb2.DetectDamageResponse(
-                band=result["Band"],
-                depth=float(result["Depth"]),
-                action=result["Action"],
-                process_id=result["process_id"]
+
+            response = tyre_damage_pb2.DetectDamageResponse(
+                process_id=saved_task.process_id,
+                start_time=saved_task.start_time.isoformat() if saved_task.start_time else "",
+                end_time=saved_task.end_time.isoformat() if saved_task.end_time else "",
+                input_image_url=saved_task.input_image_url or "",
+                output_json_url=saved_task.output_json_url or ""
             )
+
+            return response
 
         except Exception as e:
             context.abort(

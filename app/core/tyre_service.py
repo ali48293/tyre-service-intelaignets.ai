@@ -127,7 +127,7 @@ async def detect_damage(file: Optional[UploadFile] = File(None), image_url: Opti
 
         end_time = datetime.utcnow()
 
-        # Save to DB
+        saved_task = None
         async for session in get_db():
             async with session.begin():
                 new_task = ImageTask(
@@ -138,9 +138,10 @@ async def detect_damage(file: Optional[UploadFile] = File(None), image_url: Opti
                     output_json_url=output_json_url
                 )
                 session.add(new_task)
+                await session.flush()
+                saved_task = new_task
 
-        print(response_data)
-        return response_data
+        return saved_task
 
     except Exception as e:
         import traceback
