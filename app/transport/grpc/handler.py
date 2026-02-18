@@ -7,6 +7,9 @@ from app.transport.grpc.generated import (
     tyre_damage_pb2_grpc
 )
 
+import asyncio
+from app.core.callback_client import CallbackClient
+
 from app.core.tyre_service import (
     detect_damage as detect_damage_service,
     get_task_status
@@ -55,6 +58,10 @@ class TyreDamageGrpcHandler(
                 image_url=image_url
             )
 
+            asyncio.create_task(
+                self._watch_and_callback(saved_task.process_id)
+            )
+
             result_dict = {
                 "process_id": saved_task.process_id,
                 "start_time": saved_task.start_time,
@@ -100,3 +107,31 @@ class TyreDamageGrpcHandler(
             input_image_url=task["input_image_url"] or "",
             output_json_url=task["output_json_url"] or "",
         )
+
+    async def _watch_and_callback(self, process_id: str):
+        client = CallbackClient(CALLBACK_TARGET)
+
+        while True:
+            await asyncio.sleep(2)
+
+            task = await get_task_status(process_id)
+            if not task:
+                return
+
+            status = task.get("status")
+
+            if status == "COMPLETED":
+                client.send_with_retry(
+                    process_id=process_id,
+                    status="COMPLETED",
+                    result_url=task.get("output_json_url")
+                )
+                return
+
+            if status == "FAILED":
+                client.send_with_retry(
+                    process_id=process_id,
+                    status="FAILED",
+                    error=task.get("error")
+                )
+                return
