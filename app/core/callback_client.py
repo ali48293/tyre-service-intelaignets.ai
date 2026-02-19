@@ -1,45 +1,32 @@
-import grpc
-import time
+import httpx
+import asyncio
 import logging
-from app.transport.grpc.generated.callback_pb2 import ProcessCompletedRequest
-from app.transport.grpc.generated.callback_pb2_grpc import CallbackServiceStub
 
 logger = logging.getLogger(__name__)
 
 class CallbackClient:
-    def __init__(self, target: str, timeout: float = 5.0):
-        self.target = target
-        self.timeout = timeout
+    def __init__(self, webhook_url: str):
+        self.webhook_url = webhook_url
 
-    def send_with_retry(self, process_id, status, result_url=None, error=None):
-        max_retries = 5
-        backoff = 1.0
+    async def send_with_retry(self, payload: dict):
+        retries = 5
+        backoff = 1
 
-        for attempt in range(max_retries):
+        for attempt in range(retries):
             try:
-                with grpc.insecure_channel(self.target) as channel:
-                    stub = CallbackServiceStub(channel)
+                await asyncio.sleep(30)
+                async with httpx.AsyncClient(timeout=5) as client:
+                    response = await client.post(self.webhook_url, json=payload)
 
-                    request = ProcessCompletedRequest(
-                        process_id=process_id,
-                        status=status,
-                        result_url=result_url or "",
-                        error=error or ""
-                    )
-
-                    response = stub.OnProcessCompleted(request, timeout=self.timeout)
-
-                    if response.received:
-                        logger.info(f"Callback acknowledged for {process_id}")
+                    if response.status_code == 200:
+                        logger.info("Webhook delivered")
                         return True
 
-            except grpc.RpcError as e:
-                logger.warning(
-                    f"Callback attempt {attempt+1} failed for {process_id}: {e.code()}"
-                )
+            except Exception as e:
+                logger.warning(f"Webhook retry {attempt+1} failed: {e}")
 
-            time.sleep(backoff)
+            await asyncio.sleep(backoff)
             backoff *= 2
 
-        logger.error(f"Callback permanently failed for {process_id}")
+        logger.error("Webhook permanently failed")
         return False

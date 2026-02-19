@@ -20,7 +20,7 @@ from app.core.helpers import (
     segment_grooves,
 )
 from app.core.model_registry import get_model_components
-from app.infra.db import ImageTask, get_db
+from app.infra.db import ImageTask, get_db, StatusEnum
 from app.infra.s3service import s3_client
 
 warnings.filterwarnings("ignore")
@@ -135,8 +135,10 @@ async def detect_damage(file: Optional[UploadFile] = File(None), image_url: Opti
                     start_time=start_time,
                     end_time=end_time,
                     input_image_url=input_image_url,
-                    output_json_url=output_json_url
+                    output_json_url=output_json_url,
+                    status=StatusEnum.COMPLETED
                 )
+
                 session.add(new_task)
                 await session.flush()
                 saved_task = new_task
@@ -168,4 +170,5 @@ async def get_task_status(process_id: str) -> Optional[Dict]:
                 "end_time": task.end_time,
                 "input_image_url": task.input_image_url,
                 "output_json_url": task.output_json_url,
+                "status": task.status
             }

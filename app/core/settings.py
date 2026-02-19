@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     POSTGRES_PORT: int = Field(5432, env="POSTGRES_PORT")
     SQLALCHEMY_DATABASE_URI: Optional[str] = Field('', env="SQLALCHEMY_DATABASE_URI")
 
+    CALLBACK_URL: str = Field("http://localhost:8000/callback", env="CALLBACK_URL")
+
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
 

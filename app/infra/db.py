@@ -7,6 +7,12 @@ from app.core.settings import settings
 
 Base = declarative_base()
 
+class StatusEnum:
+    PENDING = "PENDING"
+    PROCESSING = "PROCESSING"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+
 class ImageTask(Base):
     __tablename__ = "image_requests"
 
@@ -15,6 +21,7 @@ class ImageTask(Base):
     end_time = Column(DateTime, nullable=True)
     input_image_url = Column(String, nullable=True)
     output_json_url = Column(String, nullable=True)
+    status = Column(String, default=StatusEnum.PENDING)
 
 # Create Async Engine
 engine = create_async_engine(settings.SQLALCHEMY_DATABASE_URI, echo=False)
